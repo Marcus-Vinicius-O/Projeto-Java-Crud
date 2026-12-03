@@ -221,4 +221,24 @@ public class RecursoMonitoradoDao {
 
         throw new IllegalStateException("Tipo de recurso desconhecido no banco: " + tipo);
     }
+
+    public List<RecursoMonitorado> buscarPorHostname(String hostname) {
+        String sql = "SELECT * FROM recurso_monitorado WHERE LOWER(hostname) LIKE LOWER(?) ORDER BY id";
+        List<RecursoMonitorado> resultados = new ArrayList<>();
+
+        try (Connection conn = conexaoH2.obterConexao();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, "%" + hostname.trim() + "%");
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    resultados.add(mapearLinha(rs));
+                }
+            }
+            return resultados;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Erro ao buscar recursos por hostname no H2.", e);
+        }
+    }
 }
